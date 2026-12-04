@@ -50,7 +50,7 @@ func solvePart1(input string) string {
 
 	solution := first.id * second.id * third.id
 
-	return fmt.Sprintf("The solution is %d.", solution)
+	return fmt.Sprintf("The solution is %d.\n", solution)
 }
 
 func getInputs(s string) []int {
