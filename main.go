@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"aoc2026/day1"
+	"aoc2026/day2"
 	"aoc2026/templateday"
 )
 
@@ -32,6 +33,8 @@ func main() {
 	switch num {
 	case 1:
 		day = day1.Day1{}
+	case 2:
+		day = day2.Day2{}
 	default:
 		fmt.Printf("Day %d has not been implemented yet!\n", num)
 		return
