@@ -7,16 +7,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
-)
 
-type adventDay[T any] interface {
-	part1Problem() string
-	part1Input() []T
-	part1Solution() string
-	part2Problem() string
-	part2Input() []T
-	part2Solution() string
-}
+	"aoc2026/day1"
+	"aoc2026/templateday"
+)
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
@@ -34,32 +28,79 @@ func main() {
 	}
 
 	// Add below whenever we have a new
-	var day adventDay[any]
+	var day templateday.AdventDay
 	switch num {
+	case 1:
+		day = day1.Day1{}
 	default:
 		fmt.Printf("Day %d has not been implemented yet!\n", num)
 		return
 	}
 
-	presentProblem(day)
+	test := false
+	fmt.Println("Would you like to see the test solutions? (y/n)")
+	input, err = reader.ReadString('\n')
+	if err != nil {
+		fmt.Printf("Something went wrong: %v\n", err)
+		return
+	}
+	switch strings.TrimSpace(input) {
+	case "y":
+		test = true
+	case "n":
+		test = false
+	default:
+		fmt.Println("Invalid input.")
+		return
+	}
+
+	printDivider(fmt.Sprintf("DAY %d", num))
+	presentProblem(day, test)
 }
 
-func presentProblem(a adventDay[any]) {
+func presentProblem(a templateday.AdventDay, test bool) {
 	printDivider("PROBLEM PT 1")
-	fmt.Println(a.part1Problem())
+	fmt.Println(a.Part1Problem())
 	time.Sleep(5 * time.Second)
+
 	printDivider("INPUTS")
-	fmt.Println(a.part1Input()...)
+	if test {
+		fmt.Println(a.Part1TestInput())
+	} else {
+		fmt.Println(a.Part1Input())
+	}
+
 	printDivider("SOLUTION")
-	fmt.Println(a.part1Solution())
+	now := time.Now()
+	if test {
+		fmt.Println(a.Part1TestSolution())
+	} else {
+		fmt.Println(a.Part1Solution())
+	}
+	duration := time.Since(now)
+	fmt.Printf("\nSolution took %d milliseconds.", duration.Milliseconds())
 	time.Sleep(5 * time.Second)
+
 	printDivider("PROBLEM PT 2")
-	fmt.Println(a.part2Problem())
+	fmt.Println(a.Part2Problem())
 	time.Sleep(5 * time.Second)
+
 	printDivider("INPUTS")
-	fmt.Println(a.part2Input()...)
+	if test {
+		fmt.Println(a.Part2TestInput())
+	} else {
+		fmt.Println(a.Part2Input())
+	}
+
 	printDivider("SOLUTION")
-	fmt.Println(a.part2Solution())
+	now = time.Now()
+	if test {
+		fmt.Println(a.Part2TestSolution())
+	} else {
+		fmt.Println(a.Part2Solution())
+	}
+	duration = time.Since(now)
+	fmt.Printf("\nSolution took %d milliseconds.", duration.Milliseconds())
 }
 
 func printDivider(s string) {
