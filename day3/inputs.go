@@ -338,17 +338,13 @@ func (t Day3) Part2TestInput() string {
 }
 
 func (t Day3) Part2TestSolution() string {
-	return `
-This is a test solution	
-`
+	return solvePart2(t.Part2TestInput())
 }
 
 func (t Day3) Part2Input() string {
-	return "1, 2, 3, 4"
+	return t.Part1Input()
 }
 
 func (t Day3) Part2Solution() string {
-	return `
-This is a test solution	
-`
+	return solvePart2(t.Part2Input())
 }

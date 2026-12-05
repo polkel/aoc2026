@@ -67,7 +67,7 @@ func main() {
 func presentProblem(a templateday.AdventDay, test bool) {
 	printDivider("PROBLEM PT 1")
 	fmt.Println(a.Part1Problem())
-	time.Sleep(5 * time.Second)
+	time.Sleep(2 * time.Second)
 
 	printDivider("INPUTS")
 	if test {
@@ -85,11 +85,11 @@ func presentProblem(a templateday.AdventDay, test bool) {
 	}
 	duration := time.Since(now)
 	fmt.Printf("\nSolution took %d milliseconds.\n", duration.Milliseconds())
-	time.Sleep(5 * time.Second)
+	time.Sleep(2 * time.Second)
 
 	printDivider("PROBLEM PT 2")
 	fmt.Println(a.Part2Problem())
-	time.Sleep(5 * time.Second)
+	time.Sleep(2 * time.Second)
 
 	printDivider("INPUTS")
 	if test {
