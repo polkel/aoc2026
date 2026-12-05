@@ -27,6 +27,18 @@ func solvePart1(input string) string {
 	// do a to - from subtraction
 	// if negative or 0 add the full length of the path
 	// keep track of a sum
+	return fmt.Sprintf("The solution is %d.\n", getPathDistance(input))
+}
+
+func getDistance(from int, to int) int {
+	res := to - from
+	if res <= 0 {
+		res += maxLength
+	}
+	return res
+}
+
+func getPathDistance(input string) int {
 	position := r
 
 	traveled := 0
@@ -43,13 +55,5 @@ func solvePart1(input string) string {
 		position = destination
 	}
 
-	return fmt.Sprintf("The solution is %d.\n", traveled)
-}
-
-func getDistance(from int, to int) int {
-	res := to - from
-	if res <= 0 {
-		res += maxLength
-	}
-	return res
+	return traveled
 }

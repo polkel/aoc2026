@@ -81,7 +81,7 @@ func presentProblem(a templateday.AdventDay, test bool) {
 		fmt.Println(a.Part1Solution())
 	}
 	duration := time.Since(now)
-	fmt.Printf("\nSolution took %d milliseconds.", duration.Milliseconds())
+	fmt.Printf("\nSolution took %d milliseconds.\n", duration.Milliseconds())
 	time.Sleep(5 * time.Second)
 
 	printDivider("PROBLEM PT 2")
@@ -103,7 +103,7 @@ func presentProblem(a templateday.AdventDay, test bool) {
 		fmt.Println(a.Part2Solution())
 	}
 	duration = time.Since(now)
-	fmt.Printf("\nSolution took %d milliseconds.", duration.Milliseconds())
+	fmt.Printf("\nSolution took %d milliseconds.\n", duration.Milliseconds())
 }
 
 func printDivider(s string) {
