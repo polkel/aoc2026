@@ -3,7 +3,7 @@ package day3
 import "fmt"
 
 type squarePoints struct {
-	corners [4]coordinate
+	corners [4]Coordinate
 }
 
 func solvePart2(input string) string {
@@ -60,8 +60,8 @@ func getSquares2(m forestMap) []squarePoints {
 					if current := m.matrix[i][j]; current != marked {
 						continue
 					}
-					from := coordinate{row: row, col: col}
-					to := coordinate{row: i, col: j}
+					from := Coordinate{Row: row, Col: col}
+					to := Coordinate{Row: i, Col: j}
 					sq := getSquarePoints(from, to)
 
 					// Check if the last two corners are in bounds
@@ -72,8 +72,8 @@ func getSquares2(m forestMap) []squarePoints {
 					}
 
 					// Now check the last elements
-					thirdE := m.matrix[third.row][third.col]
-					fourthE := m.matrix[fourth.row][fourth.col]
+					thirdE := m.matrix[third.Row][third.Col]
+					fourthE := m.matrix[fourth.Row][fourth.Col]
 
 					if thirdE != marked || fourthE != marked {
 						continue
@@ -89,28 +89,28 @@ func getSquares2(m forestMap) []squarePoints {
 	return squares
 }
 
-func isWithinBounds[T any](m [][]T, pt coordinate) bool {
+func isWithinBounds[T any](m [][]T, pt Coordinate) bool {
 	maxRowIndex := len(m) - 1
 	maxColIndex := len(m[0]) - 1
-	if pt.row < 0 || pt.col < 0 || pt.row > maxRowIndex || pt.col > maxColIndex {
+	if pt.Row < 0 || pt.Col < 0 || pt.Row > maxRowIndex || pt.Col > maxColIndex {
 		return false
 	}
 	return true
 }
 
-func getSquarePoints(from, to coordinate) squarePoints {
-	corners := [4]coordinate{}
+func getSquarePoints(from, to Coordinate) squarePoints {
+	corners := [4]Coordinate{}
 	corners[0] = from
 	corners[1] = to
-	first := to.col - from.col
-	second := to.row - from.row
-	corners[2] = coordinate{
-		row: to.row + first,
-		col: to.col - second,
+	first := to.Col - from.Col
+	second := to.Row - from.Row
+	corners[2] = Coordinate{
+		Row: to.Row + first,
+		Col: to.Col - second,
 	}
-	corners[3] = coordinate{
-		row: corners[2].row - second,
-		col: corners[2].col - first,
+	corners[3] = Coordinate{
+		Row: corners[2].Row - second,
+		Col: corners[2].Col - first,
 	}
 
 	return squarePoints{

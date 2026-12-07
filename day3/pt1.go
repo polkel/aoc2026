@@ -14,14 +14,14 @@ type forestMap struct {
 	matrix [][]rune
 }
 
-type coordinate struct {
-	row int
-	col int
+type Coordinate struct {
+	Row int
+	Col int
 }
 
 type squarePair struct {
-	nw coordinate
-	se coordinate
+	nw Coordinate
+	se Coordinate
 }
 
 func solvePart1(input string) string {
@@ -67,8 +67,8 @@ func getSquares(m forestMap) []squarePair {
 				se := m.matrix[row+add][col+add]
 				if ne == marked && sw == marked && se == marked {
 					squares = append(squares, squarePair{
-						nw: coordinate{row: row, col: col},
-						se: coordinate{row: row + add, col: col + add},
+						nw: Coordinate{Row: row, Col: col},
+						se: Coordinate{Row: row + add, Col: col + add},
 					})
 				}
 			}
