@@ -2,7 +2,6 @@ package day7
 
 import (
 	"fmt"
-	"strings"
 
 	"aoc2026/day3"
 )
@@ -14,167 +13,165 @@ func solvePart2(input string) string {
 	// I think I need to do the first level where I just substitute where each location name appears
 	// and replace any dupes
 
-	trimmed := strings.TrimSpace(input)
-	lines := strings.Split(trimmed, "\n")
-	keepDeduping := true
+	// trimmed := strings.TrimSpace(input)
+	// lines := strings.Split(trimmed, "\n")
+	// keepDeduping := true
 
-	for keepDeduping {
-		keepDeduping = false
-		uniqueCommand := map[string]string{}
-		keepString := ""
-		replaceString := ""
+	// for keepDeduping {
+	// 	keepDeduping = false
+	// 	uniqueCommand := map[string]string{}
+	// 	keepString := ""
+	// 	replaceString := ""
 
-	Outer:
-		for _, line := range lines {
-			words := strings.Fields(line)
-			curr := parseLine(line)
-			switch curr.kind {
-			case at:
-				name := words[0]
-				words[0] = "REDACTED"
-				key := strings.Join(words, " ")
-				existing, ok := uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
-			case from:
-				// Do name first
-				// Then the end
-				wordsCopy := []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name := words[0]
-				wordsCopy[0] = "REDACTED"
-				key := strings.Join(wordsCopy, " ")
-				existing, ok := uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// Outer:
+	// 	for _, line := range lines {
+	// 		words := strings.Fields(line)
+	// 		curr := parseLine(line)
+	// 		switch curr.kind {
+	// 		case at:
+	// 			name := words[0]
+	// 			words[0] = "REDACTED"
+	// 			key := strings.Join(words, " ")
+	// 			existing, ok := uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
+	// 		case from:
+	// 			// Do name first
+	// 			// Then the end
+	// 			wordsCopy := []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name := words[0]
+	// 			wordsCopy[0] = "REDACTED"
+	// 			key := strings.Join(wordsCopy, " ")
+	// 			existing, ok := uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-				wordsCopy = []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name = words[4]
-				wordsCopy[4] = "REDACTED"
-				key = strings.Join(wordsCopy, " ")
-				existing, ok = uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
-			case between:
-				wordsCopy := []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name := words[0]
-				wordsCopy[0] = "REDACTED"
-				key := strings.Join(wordsCopy, " ")
-				existing, ok := uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// 			wordsCopy = []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name = words[4]
+	// 			wordsCopy[4] = "REDACTED"
+	// 			key = strings.Join(wordsCopy, " ")
+	// 			existing, ok = uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
+	// 		case between:
+	// 			wordsCopy := []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name := words[0]
+	// 			wordsCopy[0] = "REDACTED"
+	// 			key := strings.Join(wordsCopy, " ")
+	// 			existing, ok := uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-				// Original
-				wordsCopy = []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name = words[3]
-				wordsCopy[3] = "REDACTED"
-				key = strings.Join(wordsCopy, " ")
-				existing, ok = uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// 			// Original
+	// 			wordsCopy = []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name = words[3]
+	// 			wordsCopy[3] = "REDACTED"
+	// 			key = strings.Join(wordsCopy, " ")
+	// 			existing, ok = uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-				// Switcheroni
-				wordsCopy = []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name = words[3]
-				wordsCopy[3] = wordsCopy[5]
-				wordsCopy[5] = "REDACTED"
-				key = strings.Join(wordsCopy, " ")
-				existing, ok = uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// 			// Switcheroni
+	// 			wordsCopy = []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name = words[3]
+	// 			wordsCopy[3] = wordsCopy[5]
+	// 			wordsCopy[5] = "REDACTED"
+	// 			key = strings.Join(wordsCopy, " ")
+	// 			existing, ok = uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-				// Original
-				wordsCopy = []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name = words[5]
-				wordsCopy[5] = "REDACTED"
-				key = strings.Join(wordsCopy, " ")
-				existing, ok = uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// 			// Original
+	// 			wordsCopy = []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name = words[5]
+	// 			wordsCopy[5] = "REDACTED"
+	// 			key = strings.Join(wordsCopy, " ")
+	// 			existing, ok = uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-				// Switcheroni
-				wordsCopy = []string{}
-				wordsCopy = append(wordsCopy, words...)
-				name = words[5]
-				wordsCopy[5] = wordsCopy[3]
-				wordsCopy[3] = "REDACTED"
-				key = strings.Join(wordsCopy, " ")
-				existing, ok = uniqueCommand[key]
-				if ok && existing != name {
-					keepString = existing
-					replaceString = name
-					break Outer
-				}
-				uniqueCommand[key] = name
+	// 			// Switcheroni
+	// 			wordsCopy = []string{}
+	// 			wordsCopy = append(wordsCopy, words...)
+	// 			name = words[5]
+	// 			wordsCopy[5] = wordsCopy[3]
+	// 			wordsCopy[3] = "REDACTED"
+	// 			key = strings.Join(wordsCopy, " ")
+	// 			existing, ok = uniqueCommand[key]
+	// 			if ok && existing != name {
+	// 				keepString = existing
+	// 				replaceString = name
+	// 				break Outer
+	// 			}
+	// 			uniqueCommand[key] = name
 
-			default:
-				fmt.Printf("Bad kind %v.\n", curr)
-				return ""
-			}
-		}
+	// 		default:
+	// 			fmt.Printf("Bad kind %v.\n", curr)
+	// 			return ""
+	// 		}
+	// 	}
 
-		if keepString != "" && replaceString != "" {
-			fmt.Println(keepString, replaceString)
-			keepDeduping = true
-			for i, line := range lines {
-				words := strings.Fields(line)
-				for j, word := range words {
-					if word == replaceString {
-						words[j] = keepString
-					}
-				}
-				lines[i] = strings.Join(words, " ")
-			}
-		}
-	}
+	// 	if keepString != "" && replaceString != "" {
+	// 		keepDeduping = true
+	// 		for i, line := range lines {
+	// 			words := strings.Fields(line)
+	// 			for j, word := range words {
+	// 				if word == replaceString {
+	// 					words[j] = keepString
+	// 				}
+	// 			}
+	// 			lines[i] = strings.Join(words, " ")
+	// 		}
+	// 	}
+	// }
 
-	uniqueInstructions := map[string]struct{}{}
+	// uniqueInstructions := map[string]struct{}{}
 
-	for _, line := range lines {
-		uniqueInstructions[line] = struct{}{}
-	}
+	// for _, line := range lines {
+	// 	uniqueInstructions[line] = struct{}{}
+	// }
 
-	newInstructions := ""
+	// newInstructions := ""
 
-	for k := range uniqueInstructions {
-		newInstructions += k + "\n"
-	}
+	// for k := range uniqueInstructions {
+	// 	newInstructions += k + "\n"
+	// }
 
-	allInstructions := getInstructions(newInstructions)
-	fmt.Println(len(allInstructions)) // Was 728
+	// allInstructions := getInstructions(newInstructions)
 
 	// This was not enough.
 	// We also have to dedupe the between switcheronis
@@ -188,8 +185,6 @@ func solvePart2(input string) string {
 	// Index of where this location should be in our augmented matrix
 	locIndex := map[string]int{}
 	// We'll make X 0 so it's at the top of our gaussian elimination stuff
-	locIndex["X"] = 0
-
 	// There are only 3 types of statements
 	// For each statement, we get an augmented row
 	// For the "at" kind it's
@@ -210,10 +205,11 @@ func solvePart2(input string) string {
 	// first iteration from top left
 	// until we have iterated all the way down or all the way to the right
 	// at the last iteration,
-	instructions := getInstructions(newInstructions)
+	instructions := getInstructions(input)
+
+	locIndex["X"] = 0
 
 	for _, instr := range instructions {
-		fmt.Println(instr.instructionString)
 
 		if _, ok := locIndex[instr.name]; !ok {
 			locIndex[instr.name] = len(locIndex)
@@ -231,6 +227,14 @@ func solvePart2(input string) string {
 			}
 		}
 	}
+
+	for k, v := range locIndex {
+		if v == len(locIndex)-1 {
+			locIndex[k] = 0
+		}
+	}
+
+	locIndex["X"] = len(locIndex) - 1
 
 	rowMatrix := [][]float64{}
 	colMatrix := [][]float64{}
@@ -387,7 +391,81 @@ func solvePart2(input string) string {
 		pivotsEstablished++
 	}
 
-	fmt.Println(currMatrix[0])
+	// Now we have to go backwards... from our pivotsEstablished
+	// Starting from the last array in the currMatrix
+	// find the pivot index
+	// if no pivot index, skip it
+
+	for i := len(currMatrix) - 1; i > 0; i-- {
+		currentSlice := currMatrix[i]
+		pivotIndex := findPivot(currentSlice)
+		if pivotIndex == -1 {
+			continue
+		}
+		for j := i - 1; j >= 0; j-- {
+			sliceModify := currMatrix[j]
+			pivotVal := sliceModify[pivotIndex]
+			sliceCopy := []float64{}
+			sliceCopy = append(sliceCopy, currentSlice...)
+
+			for k := range len(sliceCopy) {
+				sliceCopy[k] *= pivotVal * -1
+			}
+
+			if allZero(sliceCopy) {
+				continue
+			}
+
+			for k := range len(sliceModify) {
+				sliceModify[k] += sliceCopy[k]
+			}
+			currMatrix[j] = sliceModify
+		}
+	}
+
+	pivotsEstablished = 0
+	currPivot = 0
+	currMatrix = colMatrix
+
+	for currPivot < lastIndex && pivotsEstablished < len(currMatrix) {
+		foundMatrix := []float64{}
+		for i := pivotsEstablished; i < len(currMatrix); i++ {
+			if currMatrix[i][currPivot] != 0 {
+				currMatrix[i], currMatrix[pivotsEstablished] = currMatrix[pivotsEstablished], currMatrix[i]
+				foundMatrix = currMatrix[pivotsEstablished]
+				break
+			}
+		}
+		if len(foundMatrix) == 0 {
+			// We didn't find this pivot, we increment currPivot and continue
+			currPivot++
+			continue
+		}
+
+		// If we did find one, we need to transform it and reassign it
+		divisor := foundMatrix[currPivot]
+		for i := currPivot; i < lastIndex+1; i++ {
+			foundMatrix[i] /= divisor
+		}
+		currMatrix[pivotsEstablished] = foundMatrix
+
+		// Now we zero out everything below this pivot
+		for i := pivotsEstablished + 1; i < len(currMatrix); i++ {
+			copyReference := []float64{}
+			copyReference = append(copyReference, currMatrix[pivotsEstablished]...)
+			currentSlice := currMatrix[i]
+			multiplyBy := currentSlice[currPivot] * -1
+			for i := range len(copyReference) {
+				copyReference[i] *= multiplyBy
+			}
+			for i := range len(currentSlice) {
+				currentSlice[i] += copyReference[i]
+			}
+			currMatrix[i] = currentSlice
+		}
+		currPivot++
+		pivotsEstablished++
+	}
 
 	// Now we have to go backwards... from our pivotsEstablished
 	// Starting from the last array in the currMatrix
@@ -418,15 +496,10 @@ func solvePart2(input string) string {
 				sliceModify[k] += sliceCopy[k]
 			}
 			currMatrix[j] = sliceModify
-			if j == 0 {
-				fmt.Println(sliceModify)
-			}
 		}
 	}
 
-	fmt.Println(currMatrix[0])
-
-	return ""
+	return fmt.Sprintf("The coordinates of X is %.0f,%.0f.\n", rowMatrix[len(rowMatrix)-1][lastIndex], colMatrix[len(colMatrix)-1][lastIndex])
 }
 
 func allZero(mat []float64) bool {
