@@ -899,26 +899,30 @@ func (t Day7) Part1Solution() string {
 
 func (t Day7) Part2Problem() string {
 	return `
-This is another test.	
+--- Part Two ---
+
+The Elves excitedly locate the shovel under a pile of excellent metamorphic rocks! Unfortunately, there's another problem.
+
+As an even further layer of security, the Elves also don't actually know where the barrel of quantum uncertainty was buried.
+
+Fortunately, the Elf who gave you the instructions remembers one important detail: they buried it under a giant X.
+
+Check your location instructions again. What are the coordinates of the X?
 `
 }
 
 func (t Day7) Part2TestInput() string {
-	return "1, 2, 3, 4"
+	return "There is no part 2 test :("
 }
 
 func (t Day7) Part2TestSolution() string {
-	return `
-This is a test solution	
-`
+	return "There is no part 2 test :("
 }
 
 func (t Day7) Part2Input() string {
-	return "1, 2, 3, 4"
+	return t.Part1Input()
 }
 
 func (t Day7) Part2Solution() string {
-	return `
-This is a test solution	
-`
+	return solvePart2(t.Part2Input())
 }

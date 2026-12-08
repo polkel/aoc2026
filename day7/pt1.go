@@ -104,12 +104,13 @@ const (
 )
 
 type instruction struct {
-	kind      instructionType
-	name      string
-	from      string
-	to        string
-	rowChange int
-	colChange int
+	kind              instructionType
+	name              string
+	from              string
+	to                string
+	rowChange         int
+	colChange         int
+	instructionString string
 }
 
 func getInstructions(input string) []instruction {
@@ -124,27 +125,29 @@ func getInstructions(input string) []instruction {
 
 func parseLine(line string) instruction {
 	words := strings.Fields(line)
+	instr := instruction{}
 
 	// Check at
 	// VMQD is at 18554,17916
 	if strings.Contains(line, " at ") {
-		return parseAt(words)
+		instr = parseAt(words)
 	}
 
 	// Check from
 	// SNGP is +86,-102 from BJVV
 	if strings.Contains(line, " from ") {
-		return parseFrom(words)
+		instr = parseFrom(words)
 	}
 
 	// Check between
 	// TGJCVS is between RJHJK and BNQMNN
 	if strings.Contains(line, " between ") {
-		return parseBetween(words)
+		instr = parseBetween(words)
 	}
 
-	fmt.Printf("Unable to parse: %s.\n", line)
-	return instruction{}
+	instr.instructionString = line
+
+	return instr
 }
 
 func convertCoords(coordinate string) (row, col int) {
