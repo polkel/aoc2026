@@ -6,6 +6,30 @@ import (
 	"aoc2026/day3"
 )
 
+// READ THIS IF YOU'RE LOOKING AT THIS SOLUTION
+// I lost my mind trying to solve this problem
+// I like math
+// But I also dislike math
+// This problem was rough
+// Ultimately, I got impatient with this problem
+// There was no organization
+// I was just trying to solve it
+// I didn't know about gaussian elimination in an underdetermined system
+// But when I learned about it (and I saw someone on the reddit post about this)
+// I looked up how to do it and started implementing the algo
+// With both forward and reverse elimination
+// My findPivot function had a MAJOR bug that I didn't detect
+// I ran for circles for HOURS
+// Until with some seraching online and some talking to Gemini, I decided to place X as the last variable in the system
+// So only forward elimination would do it
+// (I initially had it as the first variable)
+// Then the solution appeared!
+// I was stumped why that was happening, now assured that there was a bug in my code
+// I fed it to AI and it found it in the findPivot function...
+// I've since fixed it but it was `if i == 1.0` instead of `if mat[i] == 1.0`
+
+// I am so fried.
+
 func solvePart2(input string) string {
 	// Okay the below needs some help
 	// I have gaussian elimination down, but it doesn't seem like it worked
@@ -228,6 +252,7 @@ func solvePart2(input string) string {
 		}
 	}
 
+	// Put X last so that we can just do forward elimination
 	for k, v := range locIndex {
 		if v == len(locIndex)-1 {
 			locIndex[k] = 0
@@ -391,38 +416,6 @@ func solvePart2(input string) string {
 		pivotsEstablished++
 	}
 
-	// Now we have to go backwards... from our pivotsEstablished
-	// Starting from the last array in the currMatrix
-	// find the pivot index
-	// if no pivot index, skip it
-
-	for i := len(currMatrix) - 1; i > 0; i-- {
-		currentSlice := currMatrix[i]
-		pivotIndex := findPivot(currentSlice)
-		if pivotIndex == -1 {
-			continue
-		}
-		for j := i - 1; j >= 0; j-- {
-			sliceModify := currMatrix[j]
-			pivotVal := sliceModify[pivotIndex]
-			sliceCopy := []float64{}
-			sliceCopy = append(sliceCopy, currentSlice...)
-
-			for k := range len(sliceCopy) {
-				sliceCopy[k] *= pivotVal * -1
-			}
-
-			if allZero(sliceCopy) {
-				continue
-			}
-
-			for k := range len(sliceModify) {
-				sliceModify[k] += sliceCopy[k]
-			}
-			currMatrix[j] = sliceModify
-		}
-	}
-
 	pivotsEstablished = 0
 	currPivot = 0
 	currMatrix = colMatrix
@@ -467,38 +460,6 @@ func solvePart2(input string) string {
 		pivotsEstablished++
 	}
 
-	// Now we have to go backwards... from our pivotsEstablished
-	// Starting from the last array in the currMatrix
-	// find the pivot index
-	// if no pivot index, skip it
-
-	for i := len(currMatrix) - 1; i > 0; i-- {
-		currentSlice := currMatrix[i]
-		pivotIndex := findPivot(currentSlice)
-		if pivotIndex == -1 {
-			continue
-		}
-		for j := i - 1; j >= 0; j-- {
-			sliceModify := currMatrix[j]
-			pivotVal := sliceModify[pivotIndex]
-			sliceCopy := []float64{}
-			sliceCopy = append(sliceCopy, currentSlice...)
-
-			for k := range len(sliceCopy) {
-				sliceCopy[k] *= pivotVal * -1
-			}
-
-			if allZero(sliceCopy) {
-				continue
-			}
-
-			for k := range len(sliceModify) {
-				sliceModify[k] += sliceCopy[k]
-			}
-			currMatrix[j] = sliceModify
-		}
-	}
-
 	return fmt.Sprintf("The coordinates of X is %.0f,%.0f.\n", rowMatrix[len(rowMatrix)-1][lastIndex], colMatrix[len(colMatrix)-1][lastIndex])
 }
 
@@ -513,8 +474,8 @@ func allZero(mat []float64) bool {
 
 func findPivot(mat []float64) int {
 	// returns -1 if there is no pivot
-	for i := range mat {
-		if i == 1.0 {
+	for i, num := range mat {
+		if num == 1.0 {
 			return i
 		}
 	}
