@@ -15,6 +15,7 @@ import (
 	"aoc2026/day5"
 	"aoc2026/day6"
 	"aoc2026/day7"
+	"aoc2026/day8"
 	"aoc2026/templateday"
 )
 
@@ -50,6 +51,8 @@ func main() {
 		day = day6.Day6{}
 	case 7:
 		day = day7.Day7{}
+	case 8:
+		day = day8.Day8{}
 	default:
 		fmt.Printf("Day %d has not been implemented yet!\n", num)
 		return
