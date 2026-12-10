@@ -113,22 +113,28 @@ func hasLoops(grid [][]rune) (complete, loop bool) {
 				coord: coord,
 				grid:  grid,
 			})
-			next := day3.Coordinate{Row: origin.Row + nt[0].toAdd.Row, Col: origin.Col + nt[0].toAdd.Col}
+			curr := origin
+			localVisited := map[day3.Coordinate]struct{}{curr: {}}
 			for {
-				elem := grid[next.Row][next.Col]
-				if elem == '.' || elem == '#' {
+				if len(nt) == 0 {
 					break
 				}
-				if _, ok := visited[next]; ok {
+				next := day3.Coordinate{Row: curr.Row + nt[0].toAdd.Row, Col: curr.Col + nt[0].toAdd.Col}
+				if _, inLoop := localVisited[next]; inLoop {
 					return false, true
 				}
+				elem := grid[next.Row][next.Col]
+				if _, seen := visited[next]; seen || elem == ',' || elem == '#' {
+					break
+				}
 				visited[next] = struct{}{}
+				localVisited[next] = struct{}{}
+				curr = next
 				nt = getNext(tracePointer{
 					from:  nt[0].from,
-					coord: next,
+					coord: curr,
 					grid:  grid,
 				})
-				next = day3.Coordinate{Row: next.Row + nt[0].toAdd.Row, Col: next.Col + nt[0].toAdd.Col}
 			}
 		}
 	}
