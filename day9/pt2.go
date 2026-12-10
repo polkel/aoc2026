@@ -73,6 +73,68 @@ func solvePart2(input string) string {
 // We deduce the grid and that's what we pass in recursively?
 // Should save us some time right?
 
+func hasLoops(grid [][]rune) (complete, loop bool) {
+	if isComplete(grid) {
+		return true, true
+	}
+
+	visited := map[day3.Coordinate]struct{}{}
+
+	for row := range len(grid) {
+		for col := range len(grid[0]) {
+			coord := day3.Coordinate{Row: row, Col: col}
+			if _, ok := visited[coord]; ok {
+				continue
+			}
+			visited[coord] = struct{}{}
+			trace := grid[row][col]
+			if trace == '#' || trace == '.' {
+				continue
+			}
+
+			// loop checking
+			origin := coord
+			conns := getConnections(grid, coord)
+			dir := n
+			if conns.n == connection {
+				dir = n
+			}
+			if conns.e == connection {
+				dir = e
+			}
+			if conns.w == connection {
+				dir = w
+			}
+			if conns.s == connection {
+				dir = s
+			}
+			nt := getNext(tracePointer{
+				from:  dir,
+				coord: coord,
+				grid:  grid,
+			})
+			next := day3.Coordinate{Row: origin.Row + nt[0].toAdd.Row, Col: origin.Col + nt[0].toAdd.Col}
+			for {
+				elem := grid[next.Row][next.Col]
+				if elem == '.' || elem == '#' {
+					break
+				}
+				if _, ok := visited[next]; ok {
+					return false, true
+				}
+				visited[next] = struct{}{}
+				nt = getNext(tracePointer{
+					from:  nt[0].from,
+					coord: next,
+					grid:  grid,
+				})
+				next = day3.Coordinate{Row: next.Row + nt[0].toAdd.Row, Col: next.Col + nt[0].toAdd.Col}
+			}
+		}
+	}
+	return false, false
+}
+
 func isComplete(grid [][]rune) bool {
 	numElem := len(grid) * len(grid[0])
 	// First count the number of #
@@ -158,14 +220,17 @@ func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from direction, m
 	for _, nt := range next {
 		secondCopy := copyGrid(gridCopy)
 		secondCopy[pointer.Row][pointer.Col] = nt.trace
-		if hasStranded(secondCopy) {
-			continue
-		}
 		nextPointer := day3.Coordinate{
 			Row: pointer.Row + nt.toAdd.Row,
 			Col: pointer.Col + nt.toAdd.Col,
 		}
 		secondCopy = deduceGrid(secondCopy)
+		if hasStranded(secondCopy) {
+			continue
+		}
+		if complete, ok := hasLoops(secondCopy); ok && !complete {
+			continue
+		}
 		res := solveGrid(secondCopy, origin, nextPointer, nt.from, missing)
 		if len(res) != 0 {
 			return res
