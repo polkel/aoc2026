@@ -2,41 +2,15 @@ package day9
 
 import (
 	"fmt"
+	"strings"
+	"time"
 
 	"aoc2026/day3"
 )
 
 func solvePart2(input string) string {
 	grid := getGrid(input)
-	changed := true
-	for changed {
-		grid, changed = simplifyGrid(grid)
-	}
-
-	origin := day3.Coordinate{
-		Row: len(grid) - 1,
-		Col: len(grid[0]) - 1,
-	}
-
-	// I cheated, I saw the input and this works
-	// If 0,0 was #, this wouldn't work
-	start := day3.Coordinate{
-		Row: len(grid) - 1,
-		Col: len(grid[0]) - 2,
-	}
-
-	missing := 0
-
-	for _, row := range grid {
-		for _, trace := range row {
-			if trace == '.' {
-				missing++
-			}
-		}
-	}
-
-	res := solveGrid(grid, origin, start, e, missing)
-
+	res, _ := deduceGrid3(grid)
 	sum := 0
 
 	for row := range len(res) {
@@ -50,575 +24,583 @@ func solvePart2(input string) string {
 		}
 	}
 
-	for _, line := range res {
-		fmt.Println(string(line))
-	}
+	fmt.Println(gridString(res))
 
 	return fmt.Sprintf("The mainboard would take %d microseconds to print.", sum)
 }
 
-// I think this is it??? sad face
-// I don't know.
-// I don't have a lot of hope at this point lol
-// I think I'm going to hit a stack overflow
+func gridString(grid [][]rune) string {
+	res := ""
 
-// Just tried this the first time...
-// Looks like it might work?
-// We can maybe trim the amount of recursion needed if we check for anything stranded in every loop?
-// And skip if there is anything stranded?
-// Let's do that?
-
-// I tried a different starting point and got to 60% complete?? whaaat
-// Here's something to attempt. what if after every piece placement by next,
-// We deduce the grid and that's what we pass in recursively?
-// Should save us some time right?
-
-func hasLoops(grid [][]rune) (complete, loop bool) {
-	if isComplete(grid) {
-		return true, true
+	for _, row := range grid {
+		res += string(row) + "\n"
 	}
+	res = strings.ReplaceAll(res, "J", "┘")
+	res = strings.ReplaceAll(res, "L", "└")
+	res = strings.ReplaceAll(res, "7", "┐")
+	res = strings.ReplaceAll(res, "F", "┌")
+	res = strings.ReplaceAll(res, "#", "█")
+	res = strings.ReplaceAll(res, "-", "─")
+	res = strings.ReplaceAll(res, "|", "│")
 
-	visited := map[day3.Coordinate]struct{}{}
+	return res
+}
 
-	for row := range len(grid) {
-		for col := range len(grid[0]) {
-			coord := day3.Coordinate{Row: row, Col: col}
-			if _, ok := visited[coord]; ok {
-				continue
-			}
-			visited[coord] = struct{}{}
-			trace := grid[row][col]
-			if trace == '#' || trace == '.' {
-				continue
-			}
+// Tackling this again.
+// Starting this fresh solve for part 2.
+// I saw some tips online on the correct algorithm to solve this
+// Since DFS or BFS would have too many branches without this
 
-			// loop checking
-			origin := coord
-			conns := getConnections(grid, coord)
-			dir := n
-			if conns.n == connection {
-				dir = n
-			}
-			if conns.e == connection {
-				dir = e
-			}
-			if conns.w == connection {
-				dir = w
-			}
-			if conns.s == connection {
-				dir = s
-			}
-			nt := getNext(tracePointer{
-				from:  dir,
-				coord: coord,
-				grid:  grid,
-			})
-			curr := origin
-			localVisited := map[day3.Coordinate]struct{}{curr: {}}
-			for {
-				if len(nt) == 0 {
-					break
-				}
-				next := day3.Coordinate{Row: curr.Row + nt[0].toAdd.Row, Col: curr.Col + nt[0].toAdd.Col}
-				if _, inLoop := localVisited[next]; inLoop {
-					return false, true
-				}
-				elem := grid[next.Row][next.Col]
-				if _, seen := visited[next]; seen || elem == ',' || elem == '#' {
-					break
-				}
-				visited[next] = struct{}{}
-				localVisited[next] = struct{}{}
-				curr = next
-				nt = getNext(tracePointer{
-					from:  nt[0].from,
-					coord: curr,
-					grid:  grid,
-				})
+// Some ideas:
+// - Make a new deduce grid
+//     - Same algo as before
+// - Enhance deduce grid
+//     - Find '.' that only have two options
+//     - This is a fork
+//     - Pick an option and place it
+//     - deduce grid again exhaustively
+//     - Check for any small loops
+//     - If any small loops exist, eliminate this option and opt for the second
+//     - If no options remain, print a message and return early
+//     - If both result in no small loops, no decision is made, move on to the next two-fer
+//     - Any time the board is changed, start this algo again
+//     - If we go through all the two option '.'s and nothing is left
+//     - For now we should just print and return and see whats up :)
+
+func printPercent(originalMissing int, grid [][]rune) {
+	missing := 0
+
+	for _, row := range grid {
+		for _, trace := range row {
+			if trace == '.' {
+				missing++
 			}
 		}
 	}
+	fmt.Printf("%d percent complete\n\n", ((originalMissing-missing)*100)/originalMissing)
+}
+
+func deduceGrid3(grid [][]rune) (grid3 [][]rune, possible bool) {
+	gridCopy := copyGrid(grid)
+	possible = true
+
+	gridCopy, _ = deduceGrid2(gridCopy)
+
+	changed := true
+
+	missing := 0
+	for _, row := range grid {
+		for _, trace := range row {
+			if trace == '.' {
+				missing++
+			}
+		}
+	}
+
+Outer:
+	for changed {
+		changed = false
+		for row, longRow := range gridCopy {
+			for col, trace := range longRow {
+				// Hunt down '.' with only two possibilities
+				if trace != '.' {
+					continue
+				}
+				curr := day3.Coordinate{Row: row, Col: col}
+				t := getNode(gridCopy, curr)
+				conns := checkConnection2(gridCopy, t)
+				traces := findPossibleTraces(conns)
+				fmt.Println(gridString(gridCopy))
+				printPercent(missing, gridCopy)
+				// fmt.Println(string(traces), curr)
+
+				if len(traces) != 2 {
+					continue
+				}
+
+				// Here is when we iterate between both
+				// Pick an option and check for small tiny loopies
+				// Then do what we need to do
+				// I need a tiny break, idk how to do this
+				okTraces := []rune{}
+
+				for _, currTrace := range traces {
+					copyGridCopy := copyGrid(gridCopy)
+					copyGridCopy[row][col] = currTrace
+
+					copyGridCopy, possible = deduceGrid2(copyGridCopy)
+					if !possible {
+						continue
+					}
+
+					// fmt.Println(gridString(copyGridCopy))
+
+					// Now check for loopies and return if there are loopies (but not complete)
+
+					// If loop, but complete
+					// return, we done
+					// If loop, but not complete
+					// continue
+					// If not loop, add to okTraces
+					comp, loopy := findLoop(copyGridCopy)
+					if comp && loopy {
+						return copyGridCopy, true
+					} else if loopy {
+						continue
+					} else if !loopy {
+						okTraces = append(okTraces, currTrace)
+					}
+				}
+
+				// Only 1 possible trace here!
+				if len(okTraces) == 1 {
+					// fmt.Println(curr, "placed", string(okTraces[0]))
+					gridCopy[row][col] = okTraces[0]
+					changed = true
+					// Run deduce grid, this should work because we did it above
+					gridCopy, _ = deduceGrid2(gridCopy)
+					// Now with the deduced grid, we run this algo again and find the next viable two-fer
+					continue Outer
+				}
+			}
+		}
+	}
+
+	// Will break out if there are no more possible two-fers
+	// But this state is the furthest along out of all other states we've had so far
+	// TODO: Check where we are at after this algo
+	return gridCopy, possible
+}
+
+func findLoop(grid [][]rune) (complete, loop bool) {
+	globalVisited := map[day3.Coordinate]struct{}{}
+	maxRow := len(grid)
+	maxCol := len(grid[0])
+
+	blocks := 0
+
+	// Count number of #
+	for _, rowLong := range grid {
+		for _, trace := range rowLong {
+			if trace == '#' {
+				blocks++
+			}
+		}
+	}
+
+	for row := range maxRow {
+	Inner:
+		for col := range maxCol {
+			currCoord := day3.Coordinate{Row: row, Col: col}
+			if _, ok := globalVisited[currCoord]; ok {
+				continue
+			}
+			globalVisited[currCoord] = struct{}{}
+			// Don't start no loop unless it's an actual trace
+			t := getNode(grid, currCoord)
+			if t.trace == '.' || t.trace == '#' {
+				continue
+			}
+
+			// Check from this point if there are loops
+			localVisited := map[day3.Coordinate]struct{}{}
+			ends := []node{t}
+			for len(ends) != 0 {
+				newEnds := []node{}
+				for _, end := range ends {
+					localVisited[end.location] = struct{}{}
+					if end.trace == '.' {
+						// If one of the current ends is a '.'
+						// We are done, this is not a loop
+						continue Inner
+					}
+					nextEnds := end.nextLocations()
+					if len(nextEnds) != 2 {
+						printSleep("Something went horribly wrong. Not 2 locations.")
+						return false, true
+					}
+					validNextEnd := []node{}
+					hasSelf := false
+					// Check index
+					for _, nextEnd := range nextEnds {
+						if nextEnd.Row < 0 || nextEnd.Col < 0 || nextEnd.Row >= maxRow || nextEnd.Col >= maxCol {
+							printSleep("Something went horribly wrong. Out of bounds location.")
+							return false, true
+						}
+						if _, ok := localVisited[nextEnd]; !ok {
+							validNextEnd = append(validNextEnd, getNode(grid, nextEnd))
+							nextEndNode := getNode(grid, nextEnd)
+							for _, nextEndEnd := range nextEndNode.nextLocations() {
+								if nextEndEnd == end.location {
+									hasSelf = true
+								}
+							}
+						}
+					}
+
+					// This is the loop condition!
+					if len(validNextEnd) == 0 {
+						if len(localVisited) == (maxRow*maxCol)-blocks {
+							return true, true
+						} else {
+							return false, true
+						}
+					}
+
+					// The next end must lead back to self
+					if !hasSelf {
+						// fmt.Println(gridString(grid))
+						// fmt.Println("Current", end.location, "next", nextEnds)
+						// printSleep("Something went horribly wrong. Next rune does not have self.")
+						return false, true
+					}
+
+					// This cannot be
+					// Except for our first scenario where there are actually two valid next ends...
+					if len(validNextEnd) > 2 {
+						// fmt.Println(gridString(grid))
+						// fmt.Println("Current", end.location, "next", validNextEnd)
+						// printSleep("Something went horribly wrong. More than 2 valid next ends.")
+						return false, true
+					}
+
+					// I think now we can say we visited this node globally
+					globalVisited[end.location] = struct{}{}
+
+					newEnds = append(newEnds, validNextEnd...)
+				}
+				ends = newEnds
+			}
+
+		}
+	}
+
 	return false, false
 }
 
-func isComplete(grid [][]rune) bool {
-	numElem := len(grid) * len(grid[0])
-	// First count the number of #
-	numBlocks := 0
-	for _, row := range grid {
-		for _, trace := range row {
-			if trace == '#' {
-				numBlocks++
-			}
-			if trace == '.' {
-				return false
-			}
+// Returns only definitive traces or returns nothing
+// Definitive meaning it's not a '.' or a '#'
+func findPossibleTraces(conns map[direction]indicator) []rune {
+	res := []rune{}
+	b := 0
+	c := 0
+	f := 0
+	for _, v := range conns {
+		switch v {
+		case blocked:
+			b++
+		case connection:
+			c++
+		case free:
+			f++
 		}
 	}
 
-	numTraces := numElem - numBlocks
-
-	origin := day3.Coordinate{Row: 0, Col: 0}
-	visited := 1
-	next := day3.Coordinate{Row: 0, Col: 1}
-	currFrom := w
-
-	for next != origin {
-		visited++
-		nt := getNext(tracePointer{
-			from:  currFrom,
-			coord: next,
-			grid:  grid,
-		})
-		currFrom = nt[0].from
-		next = day3.Coordinate{Row: next.Row + nt[0].toAdd.Row, Col: next.Col + nt[0].toAdd.Col}
+	if c > 2 || b > 2 {
+		return res
 	}
 
-	return numTraces == visited
+	// blocked case
+	if b == 2 {
+		// Just do every case manually...
+		// |
+		if conns[e] == blocked && conns[w] == blocked {
+			res = append(res, '|')
+		}
+		// -
+		if conns[n] == blocked && conns[s] == blocked {
+			res = append(res, '-')
+		}
+		// J
+		if conns[e] == blocked && conns[s] == blocked {
+			res = append(res, 'J')
+		}
+		// L
+		if conns[w] == blocked && conns[s] == blocked {
+			res = append(res, 'L')
+		}
+		// F
+		if conns[n] == blocked && conns[w] == blocked {
+			res = append(res, 'F')
+		}
+		// 7
+		if conns[n] == blocked && conns[e] == blocked {
+			res = append(res, '7')
+		}
+		return res
+	}
+
+	// connected case
+	if c == 2 {
+		// Just do every case manually...
+		// |
+		if conns[n] == connection && conns[s] == connection {
+			res = append(res, '|')
+		}
+		// -
+		if conns[e] == connection && conns[w] == connection {
+			res = append(res, '-')
+		}
+		// J
+		if conns[n] == connection && conns[w] == connection {
+			res = append(res, 'J')
+		}
+		// L
+		if conns[n] == connection && conns[e] == connection {
+			res = append(res, 'L')
+		}
+		// F
+		if conns[e] == connection && conns[s] == connection {
+			res = append(res, 'F')
+		}
+		// 7
+		if conns[w] == connection && conns[s] == connection {
+			res = append(res, '7')
+		}
+		return res
+	}
+
+	if c == 1 {
+		if conns[n] == connection {
+			if conns[e] != blocked {
+				res = append(res, 'L')
+			}
+			if conns[w] != blocked {
+				res = append(res, 'J')
+			}
+			if conns[s] != blocked {
+				res = append(res, '|')
+			}
+		}
+		if conns[e] == connection {
+			if conns[n] != blocked {
+				res = append(res, 'L')
+			}
+			if conns[w] != blocked {
+				res = append(res, '-')
+			}
+			if conns[s] != blocked {
+				res = append(res, 'F')
+			}
+		}
+		if conns[w] == connection {
+			if conns[n] != blocked {
+				res = append(res, 'J')
+			}
+			if conns[e] != blocked {
+				res = append(res, '-')
+			}
+			if conns[s] != blocked {
+				res = append(res, '7')
+			}
+		}
+		if conns[s] == connection {
+			if conns[n] != blocked {
+				res = append(res, '|')
+			}
+			if conns[e] != blocked {
+				res = append(res, 'F')
+			}
+			if conns[w] != blocked {
+				res = append(res, '7')
+			}
+		}
+		return res
+	}
+
+	// Need to complete this!
+	// For the other possibilities!
+	// |
+	if conns[n] != blocked && conns[s] != blocked {
+		res = append(res, '|')
+	}
+	// -
+	if conns[e] != blocked && conns[w] != blocked {
+		res = append(res, '-')
+	}
+	// J
+	if conns[n] != blocked && conns[w] != blocked {
+		res = append(res, 'J')
+	}
+	// L
+	if conns[n] != blocked && conns[e] != blocked {
+		res = append(res, 'L')
+	}
+	// F
+	if conns[e] != blocked && conns[s] != blocked {
+		res = append(res, 'F')
+	}
+	// 7
+	if conns[w] != blocked && conns[s] != blocked {
+		res = append(res, '7')
+	}
+
+	return res
 }
 
-func deduceGrid(grid [][]rune) [][]rune {
+// Same as before, but just using the new helpers
+// possible would be false if we end up trying to deduce something that can't exist
+// due to wrong orientation!
+func deduceGrid2(grid [][]rune) (grid2 [][]rune, possible bool) {
 	gridCopy := copyGrid(grid)
 	changed := true
+
+	// defer func() {
+	// 	fmt.Println("Before")
+	// 	fmt.Println(gridString(grid))
+	// 	fmt.Println("After")
+	// 	fmt.Println(gridString(gridCopy))
+	// }()
+
 	for changed {
-		gridCopy, changed = simplifyGrid(gridCopy)
-	}
-	return gridCopy
-}
+		changed = false
+		for row, longRow := range gridCopy {
+			for col, trace := range longRow {
+				if trace != '.' {
+					continue
+				}
+				currCoord := day3.Coordinate{Row: row, Col: col}
 
-func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from direction, missing int) [][]rune {
-	toPrint := ""
-	for _, line := range grid {
-		toPrint += string(line) + "\n"
-	}
+				t := getNode(gridCopy, currCoord)
 
-	gridCopy := [][]rune{}
-	complete := true
-	count := 0
-	for _, row := range grid {
-		rowCopy := []rune{}
-		for _, trace := range row {
-			rowCopy = append(rowCopy, trace)
-			if trace == '.' {
-				complete = false
-				count++
+				conns := checkConnection2(gridCopy, t)
+				b := 0
+				c := 0
+				for _, v := range conns {
+					switch v {
+					case blocked:
+						b++
+					case connection:
+						c++
+					}
+				}
+
+				// This is the impossible case
+				if b > 2 || c > 2 {
+					printSleep(fmt.Sprintf("Found an improbable node at %v. Returning early.", t))
+					return gridCopy, false
+				}
+
+				traces := findPossibleTraces(conns)
+				if len(traces) == 1 {
+					changed = true
+					gridCopy[row][col] = traces[0]
+				}
+
 			}
 		}
-		gridCopy = append(gridCopy, rowCopy)
 	}
 
-	toPrint += fmt.Sprintf("%d percent complete.\n", ((missing-count)*100)/missing)
-
-	fmt.Println(toPrint)
-
-	if complete && isComplete(gridCopy) {
-		return gridCopy
-	}
-	if pointer == origin {
-		return [][]rune{}
-	}
-	next := getNext(tracePointer{
-		grid:  gridCopy,
-		from:  from,
-		coord: pointer,
-	})
-
-	for _, nt := range next {
-		secondCopy := copyGrid(gridCopy)
-		secondCopy[pointer.Row][pointer.Col] = nt.trace
-		nextPointer := day3.Coordinate{
-			Row: pointer.Row + nt.toAdd.Row,
-			Col: pointer.Col + nt.toAdd.Col,
-		}
-		secondCopy = deduceGrid(secondCopy)
-		if hasStranded(secondCopy) {
-			continue
-		}
-		if complete, ok := hasLoops(secondCopy); ok && !complete {
-			continue
-		}
-		res := solveGrid(secondCopy, origin, nextPointer, nt.from, missing)
-		if len(res) != 0 {
-			return res
-		}
-	}
-	return [][]rune{}
+	return gridCopy, true
 }
 
-// Returns a different grid reference to the original one passed in
-func copyGrid(grid [][]rune) [][]rune {
-	res := [][]rune{}
-	for _, row := range grid {
-		rowCopy := []rune{}
-		rowCopy = append(rowCopy, row...)
-		res = append(res, rowCopy)
-	}
-	return res
+func printSleep(input string) {
+	fmt.Println(input)
+	time.Sleep(300 * time.Millisecond)
 }
 
-// Yikes... Okay below didn't work. It worked for the smaller one, but the actual input is too big.
-// Maybe we solve this with DFS instead of BFS?
+// Return the connection state for each direction
+// As it is, without simplifying
+// Without assuming from the current rune!
+// So you can run this on a rune that is '7' that has incorrect connections
+// This is neighbor based.
+func checkConnection2(grid [][]rune, t node) map[direction]indicator {
+	allDirs := []direction{n, e, s, w}
+	res := map[direction]indicator{}
 
-// func solvePart2(input string) string {
-// 	// I think we just do a BFS style solution
-// 	// We need to make a new struct...
-// 	// The struct will have the grid
-// 	// The direction NOT to go
-// 	// and the current coordinate
-
-// 	// There will be a []specialStruct
-// 	// It will always start with
-// 	/*
-// 		specialStruct{
-// 			grid: grid,
-// 			direction: n,
-// 			coordinate: 0, 0
-// 		}
-// 	*/
-// 	// We always start at top right and that will be our place of reference
-// 	// We add to the next iteration by picking a direction to go and then choosing the
-// 	// Correct rune to place in place of the '.'
-// 	// We make a copy and add that as the new '.'
-// 	// If the current coordinate is already not '.'
-// 	// Just follow it to the next one and add it
-// 	// This is going to be heck
-
-// 	// First we deduce as much as we can from the original method, then we do this method.
-
-// 	grid := getGrid(input)
-// 	changed := true
-// 	for changed {
-// 		grid, changed = simplifyGrid(grid)
-// 	}
-
-// 	// grid is now fully deduced
-// 	origin := day3.Coordinate{Row: 0, Col: 0}
-// 	next := []tracePointer{
-// 		{
-// 			grid:  grid,
-// 			from:  n,
-// 			coord: origin,
-// 		},
-// 	}
-
-// Outer:
-// 	for {
-// 		// We are likely going to run out of memory... or worse
-// 		// Just freaking cry
-// 		fmt.Println(len(next))
-// 		nextIteration := []tracePointer{}
-// 		for _, tPtr := range next {
-// 			upcoming := getNext(tPtr)
-// 		Inner:
-// 			for _, nt := range upcoming {
-// 				gridCopy := [][]rune{}
-// 				for _, gridRow := range tPtr.grid {
-// 					rowCopy := []rune{}
-// 					rowCopy = append(rowCopy, gridRow...)
-// 					gridCopy = append(gridCopy, rowCopy)
-// 				}
-// 				if gridCopy[tPtr.coord.Row][tPtr.coord.Col] == '.' {
-// 					gridCopy[tPtr.coord.Row][tPtr.coord.Col] = nt.trace
-// 				}
-
-// 				if hasStranded(gridCopy) {
-// 					continue
-// 				}
-
-// 				nextCoord := day3.Coordinate{
-// 					Row: nt.toAdd.Row + tPtr.coord.Row,
-// 					Col: nt.toAdd.Col + tPtr.coord.Col,
-// 				}
-// 				if nextCoord == origin {
-// 					// Continue if there are still '.' in gridCopy
-// 					// If no '.' in gridCopy, set grid to gridCopy
-// 					// and break Outer
-// 					for _, row := range gridCopy {
-// 						for _, letter := range row {
-// 							if letter == '.' {
-// 								continue Inner
-// 							}
-// 						}
-// 					}
-// 					grid = gridCopy
-// 					break Outer
-// 				}
-// 				// Add this next trace to the nextIteration
-// 				nextIteration = append(nextIteration, tracePointer{
-// 					grid:  gridCopy,
-// 					from:  nt.from,
-// 					coord: nextCoord,
-// 				})
-// 			}
-// 		}
-// 		next = nextIteration
-// 	}
-
-// 	for _, row := range grid {
-// 		fmt.Println(string(row))
-// 	}
-
-// 	return ""
-// }
-
-type tracePointer struct {
-	grid  [][]rune
-	from  direction
-	coord day3.Coordinate
-}
-
-type nextTrace struct {
-	trace rune
-	toAdd day3.Coordinate
-	from  direction
-}
-
-// Returns true if any of the '.' in the grid are stranded.
-func hasStranded(grid [][]rune) bool {
 	maxRow := len(grid)
 	maxCol := len(grid[0])
-	total := maxRow * maxCol
-	count := 0
-	for row := range maxRow {
-		for col := range maxCol {
-			trace := grid[row][col]
 
-			// if trace != '.' {
-			// 	count++
-			// 	continue
-			// }
+	for _, dir := range allDirs {
+		newLoc := addCoordinates(t.location, movement[dir])
+		// Check if newLoc is out of bounds
+		// if it is, then this direction is BLOCKED
+		if newLoc.Row < 0 || newLoc.Col < 0 || newLoc.Row >= maxRow || newLoc.Col >= maxCol {
+			res[dir] = blocked
+			continue
+		}
+		neighbor := getNode(grid, newLoc)
 
-			// UNCOMMENT THIS IF THERE ARE STILL STRANDS
-			// We check everything, if anything is stranded we get out.
-			// NOT SURE WHY MY ALGO STRANDS SOME PIECES
-			// CHECK CONNECTIONS AND SIMPLIFY CONNECTIONS SHOULD LITERALLY NOT DO THAT??
-			// I found the bug
-			// Check connections needed to proactively block...
-			if trace == '#' {
-				continue
+		if neighbor.trace == '.' {
+			res[dir] = free
+			continue
+		}
+		res[dir] = blocked
+		// If that neighbor connects back to this current coordinate, then it's a connection
+		paths := neighbor.nextLocations()
+		for _, path := range paths {
+			if path == t.location {
+				res[dir] = connection
 			}
-
-			conns := getConnections(grid, day3.Coordinate{
-				Row: row,
-				Col: col,
-			})
-			b := 0
-			if conns.n == blocked {
-				b++
-			}
-			if conns.e == blocked {
-				b++
-			}
-			if conns.w == blocked {
-				b++
-			}
-			if conns.s == blocked {
-				b++
-			}
-			if b > 2 {
-				return true
-			}
-
-			// Dang okay we might have scenarios where we have a '.' with 3 or more connections somehow
-			// AND THAT CANT EXIST EITHER
-			c := 0
-			if conns.n == connection {
-				c++
-			}
-			if conns.e == connection {
-				c++
-			}
-			if conns.w == connection {
-				c++
-			}
-			if conns.s == connection {
-				c++
-			}
-			if c > 2 {
-				return true
-			}
-
 		}
 	}
-
-	completed := (count * 100) / total
-	// fmt.Printf("%d percent complete.\n", completed)
-	completed++
-
-	return false
-}
-
-func getConnections(grid [][]rune, coord day3.Coordinate) connections {
-	conns := connections{
-		n: checkConnection(grid, n, day3.Coordinate{Row: coord.Row - 1, Col: coord.Col}),
-		e: checkConnection(grid, e, day3.Coordinate{Row: coord.Row, Col: coord.Col + 1}),
-		s: checkConnection(grid, s, day3.Coordinate{Row: coord.Row + 1, Col: coord.Col}),
-		w: checkConnection(grid, w, day3.Coordinate{Row: coord.Row, Col: coord.Col - 1}),
-	}
-
-	conns = simplifyConns(conns)
-	return conns
-}
-
-func getNext(tp tracePointer) []nextTrace {
-	res := []nextTrace{}
-	currElem := tp.grid[tp.coord.Row][tp.coord.Col]
-	if currElem == '#' {
-		return res
-	}
-	if currElem != '.' {
-		switch currElem {
-		case '|':
-			switch tp.from {
-			case n:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  n,
-					toAdd: day3.Coordinate{Row: 1, Col: 0},
-				})
-			case s:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  s,
-					toAdd: day3.Coordinate{Row: -1, Col: 0},
-				})
-			}
-		case '-':
-			switch tp.from {
-			case e:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  e,
-					toAdd: day3.Coordinate{Row: 0, Col: -1},
-				})
-			case w:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  w,
-					toAdd: day3.Coordinate{Row: 0, Col: 1},
-				})
-			}
-		case 'L':
-			switch tp.from {
-			case n:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  w,
-					toAdd: day3.Coordinate{Row: 0, Col: 1},
-				})
-			case e:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  s,
-					toAdd: day3.Coordinate{Row: -1, Col: 0},
-				})
-			}
-		case 'J':
-			switch tp.from {
-			case n:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  e,
-					toAdd: day3.Coordinate{Row: 0, Col: -1},
-				})
-			case w:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  s,
-					toAdd: day3.Coordinate{Row: -1, Col: 0},
-				})
-			}
-		case 'F':
-			switch tp.from {
-			case s:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  w,
-					toAdd: day3.Coordinate{Row: 0, Col: 1},
-				})
-			case e:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  n,
-					toAdd: day3.Coordinate{Row: 1, Col: 0},
-				})
-			}
-		case '7':
-			switch tp.from {
-			case s:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  e,
-					toAdd: day3.Coordinate{Row: 0, Col: -1},
-				})
-			case w:
-				res = append(res, nextTrace{
-					trace: currElem,
-					from:  n,
-					toAdd: day3.Coordinate{Row: 1, Col: 0},
-				})
-			}
-		}
-		return res
-	}
-	conns := getConnections(tp.grid, tp.coord)
-
-	if (conns.n == free || conns.n == connection) && tp.from != n {
-		res = append(res, nextTrace{
-			trace: getDirectionRune(n, tp.from),
-			toAdd: day3.Coordinate{Row: -1, Col: 0},
-			from:  s,
-		})
-	}
-	if (conns.e == free || conns.e == connection) && tp.from != e {
-		res = append(res, nextTrace{
-			trace: getDirectionRune(e, tp.from),
-			toAdd: day3.Coordinate{Row: 0, Col: 1},
-			from:  w,
-		})
-	}
-	if (conns.w == free || conns.w == connection) && tp.from != w {
-		res = append(res, nextTrace{
-			trace: getDirectionRune(w, tp.from),
-			toAdd: day3.Coordinate{Row: 0, Col: -1},
-			from:  e,
-		})
-	}
-	if (conns.s == free || conns.s == connection) && tp.from != s {
-		res = append(res, nextTrace{
-			trace: getDirectionRune(s, tp.from),
-			toAdd: day3.Coordinate{Row: 1, Col: 0},
-			from:  n,
-		})
-	}
-
 	return res
 }
 
-func getDirectionRune(from, to direction) rune {
-	conns := connections{
-		n: blocked,
-		e: blocked,
-		s: blocked,
-		w: blocked,
-	}
+type node struct {
+	trace    rune
+	location day3.Coordinate
+}
 
-	if from == n || to == n {
-		conns.n = connection
+func addCoordinates(a, b day3.Coordinate) day3.Coordinate {
+	return day3.Coordinate{
+		Row: a.Row + b.Row, Col: a.Col + b.Col,
 	}
-	if from == s || to == s {
-		conns.s = connection
-	}
-	if from == e || to == e {
-		conns.e = connection
-	}
-	if from == w || to == w {
-		conns.w = connection
-	}
+}
 
-	trace, ok := connectionMap[conns]
-	if !ok {
-		fmt.Printf("Invalid connections for a rune %v.\n", conns)
+var movement = map[direction]day3.Coordinate{
+	n: {
+		Row: -1,
+		Col: 0,
+	},
+	e: {
+		Row: 0,
+		Col: 1,
+	},
+	s: {
+		Row: 1,
+		Col: 0,
+	},
+	w: {
+		Row: 0,
+		Col: -1,
+	},
+}
+
+func getNode(grid [][]rune, loc day3.Coordinate) node {
+	return node{
+		trace:    grid[loc.Row][loc.Col],
+		location: loc,
 	}
-	return trace
+}
+
+// This is based on the rune's shape!
+func (t node) nextLocations() []day3.Coordinate {
+	res := []day3.Coordinate{}
+	switch t.trace {
+	case '|':
+		res = append(res, addCoordinates(t.location, movement[n]))
+		res = append(res, addCoordinates(t.location, movement[s]))
+	case '-':
+		res = append(res, addCoordinates(t.location, movement[e]))
+		res = append(res, addCoordinates(t.location, movement[w]))
+	case '7':
+		res = append(res, addCoordinates(t.location, movement[s]))
+		res = append(res, addCoordinates(t.location, movement[w]))
+	case 'F':
+		res = append(res, addCoordinates(t.location, movement[s]))
+		res = append(res, addCoordinates(t.location, movement[e]))
+	case 'L':
+		res = append(res, addCoordinates(t.location, movement[n]))
+		res = append(res, addCoordinates(t.location, movement[e]))
+	case 'J':
+		res = append(res, addCoordinates(t.location, movement[n]))
+		res = append(res, addCoordinates(t.location, movement[w]))
+	case '.':
+		res = append(res, addCoordinates(t.location, movement[n]))
+		res = append(res, addCoordinates(t.location, movement[w]))
+		res = append(res, addCoordinates(t.location, movement[s]))
+		res = append(res, addCoordinates(t.location, movement[e]))
+	}
+	return res
 }
