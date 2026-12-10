@@ -245,7 +245,23 @@ func simplifyConns(conn connections) connections {
 		if conn.s == free {
 			conn.s = connection
 		}
+	} else if c == 2 && b != 2 {
+		if conn.n == free {
+			conn.n = blocked
+		}
+		if conn.e == free {
+			conn.e = blocked
+		}
+		if conn.w == free {
+			conn.w = blocked
+		}
+		if conn.s == free {
+			conn.s = blocked
+		}
 	}
+
+	// Need to also check if there are already two connections... we need to block everything else
+
 	return conn
 }
 
