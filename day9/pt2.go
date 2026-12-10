@@ -312,10 +312,10 @@ func hasStranded(grid [][]rune) bool {
 		for col := range maxCol {
 			trace := grid[row][col]
 
-			if trace != '.' {
-				count++
-				continue
-			}
+			// if trace != '.' {
+			// 	count++
+			// 	continue
+			// }
 
 			// UNCOMMENT THIS IF THERE ARE STILL STRANDS
 			// We check everything, if anything is stranded we get out.
@@ -323,9 +323,9 @@ func hasStranded(grid [][]rune) bool {
 			// CHECK CONNECTIONS AND SIMPLIFY CONNECTIONS SHOULD LITERALLY NOT DO THAT??
 			// I found the bug
 			// Check connections needed to proactively block...
-			// if trace == '#' {
-			// 	continue
-			// }
+			if trace == '#' {
+				continue
+			}
 
 			conns := getConnections(grid, day3.Coordinate{
 				Row: row,
@@ -347,6 +347,26 @@ func hasStranded(grid [][]rune) bool {
 			if b > 2 {
 				return true
 			}
+
+			// Dang okay we might have scenarios where we have a '.' with 3 or more connections somehow
+			// AND THAT CANT EXIST EITHER
+			c := 0
+			if conns.n == connection {
+				c++
+			}
+			if conns.e == connection {
+				c++
+			}
+			if conns.w == connection {
+				c++
+			}
+			if conns.s == connection {
+				c++
+			}
+			if c > 2 {
+				return true
+			}
+
 		}
 	}
 
