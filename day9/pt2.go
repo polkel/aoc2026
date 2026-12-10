@@ -391,6 +391,105 @@ func getConnections(grid [][]rune, coord day3.Coordinate) connections {
 
 func getNext(tp tracePointer) []nextTrace {
 	res := []nextTrace{}
+	currElem := tp.grid[tp.coord.Row][tp.coord.Col]
+	if currElem == '#' {
+		return res
+	}
+	if currElem != '.' {
+		switch currElem {
+		case '|':
+			switch tp.from {
+			case n:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  n,
+					toAdd: day3.Coordinate{Row: 1, Col: 0},
+				})
+			case s:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  s,
+					toAdd: day3.Coordinate{Row: -1, Col: 0},
+				})
+			}
+		case '-':
+			switch tp.from {
+			case e:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  e,
+					toAdd: day3.Coordinate{Row: 0, Col: -1},
+				})
+			case w:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  w,
+					toAdd: day3.Coordinate{Row: 0, Col: 1},
+				})
+			}
+		case 'L':
+			switch tp.from {
+			case n:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  w,
+					toAdd: day3.Coordinate{Row: 0, Col: 1},
+				})
+			case e:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  s,
+					toAdd: day3.Coordinate{Row: -1, Col: 0},
+				})
+			}
+		case 'J':
+			switch tp.from {
+			case n:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  e,
+					toAdd: day3.Coordinate{Row: 0, Col: -1},
+				})
+			case w:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  s,
+					toAdd: day3.Coordinate{Row: -1, Col: 0},
+				})
+			}
+		case 'F':
+			switch tp.from {
+			case s:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  w,
+					toAdd: day3.Coordinate{Row: 0, Col: 1},
+				})
+			case e:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  n,
+					toAdd: day3.Coordinate{Row: 1, Col: 0},
+				})
+			}
+		case '7':
+			switch tp.from {
+			case s:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  e,
+					toAdd: day3.Coordinate{Row: 0, Col: -1},
+				})
+			case w:
+				res = append(res, nextTrace{
+					trace: currElem,
+					from:  n,
+					toAdd: day3.Coordinate{Row: 1, Col: 0},
+				})
+			}
+		}
+		return res
+	}
 	conns := getConnections(tp.grid, tp.coord)
 
 	if (conns.n == free || conns.n == connection) && tp.from != n {
