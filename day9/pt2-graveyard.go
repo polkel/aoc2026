@@ -35,7 +35,7 @@ func solvePart2Graveyard(input string) string {
 		}
 	}
 
-	res := solveGrid(grid, origin, start, e, missing)
+	res := solveGrid(grid, origin, start, E, missing)
 
 	sum := 0
 
@@ -95,18 +95,18 @@ func hasLoops(grid [][]rune) (complete, loop bool) {
 			// loop checking
 			origin := coord
 			conns := getConnections(grid, coord)
-			dir := n
+			dir := N
 			if conns.n == connection {
-				dir = n
+				dir = N
 			}
 			if conns.e == connection {
-				dir = e
+				dir = E
 			}
 			if conns.w == connection {
-				dir = w
+				dir = W
 			}
 			if conns.s == connection {
-				dir = s
+				dir = S
 			}
 			nt := getNext(tracePointer{
 				from:  dir,
@@ -161,7 +161,7 @@ func isComplete(grid [][]rune) bool {
 	origin := day3.Coordinate{Row: 0, Col: 0}
 	visited := 1
 	next := day3.Coordinate{Row: 0, Col: 1}
-	currFrom := w
+	currFrom := W
 
 	for next != origin {
 		visited++
@@ -178,7 +178,7 @@ func isComplete(grid [][]rune) bool {
 }
 
 func deduceGrid(grid [][]rune) [][]rune {
-	gridCopy := copyGrid(grid)
+	gridCopy := CopyGrid(grid)
 	changed := true
 	for changed {
 		gridCopy, changed = simplifyGrid(gridCopy)
@@ -186,7 +186,7 @@ func deduceGrid(grid [][]rune) [][]rune {
 	return gridCopy
 }
 
-func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from direction, missing int) [][]rune {
+func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from Direction, missing int) [][]rune {
 	toPrint := ""
 	for _, line := range grid {
 		toPrint += string(line) + "\n"
@@ -224,7 +224,7 @@ func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from direction, m
 	})
 
 	for _, nt := range next {
-		secondCopy := copyGrid(gridCopy)
+		secondCopy := CopyGrid(gridCopy)
 		secondCopy[pointer.Row][pointer.Col] = nt.trace
 		nextPointer := day3.Coordinate{
 			Row: pointer.Row + nt.toAdd.Row,
@@ -246,10 +246,10 @@ func solveGrid(grid [][]rune, origin, pointer day3.Coordinate, from direction, m
 }
 
 // Returns a different grid reference to the original one passed in
-func copyGrid(grid [][]rune) [][]rune {
-	res := [][]rune{}
+func CopyGrid[T any](grid [][]T) [][]T {
+	res := [][]T{}
 	for _, row := range grid {
-		rowCopy := []rune{}
+		rowCopy := []T{}
 		rowCopy = append(rowCopy, row...)
 		res = append(res, rowCopy)
 	}
@@ -363,14 +363,14 @@ func copyGrid(grid [][]rune) [][]rune {
 
 type tracePointer struct {
 	grid  [][]rune
-	from  direction
+	from  Direction
 	coord day3.Coordinate
 }
 
 type nextTrace struct {
 	trace rune
 	toAdd day3.Coordinate
-	from  direction
+	from  Direction
 }
 
 // Returns true if any of the '.' in the grid are stranded.
@@ -450,10 +450,10 @@ func hasStranded(grid [][]rune) bool {
 
 func getConnections(grid [][]rune, coord day3.Coordinate) connections {
 	conns := connections{
-		n: checkConnection(grid, n, day3.Coordinate{Row: coord.Row - 1, Col: coord.Col}),
-		e: checkConnection(grid, e, day3.Coordinate{Row: coord.Row, Col: coord.Col + 1}),
-		s: checkConnection(grid, s, day3.Coordinate{Row: coord.Row + 1, Col: coord.Col}),
-		w: checkConnection(grid, w, day3.Coordinate{Row: coord.Row, Col: coord.Col - 1}),
+		n: checkConnection(grid, N, day3.Coordinate{Row: coord.Row - 1, Col: coord.Col}),
+		e: checkConnection(grid, E, day3.Coordinate{Row: coord.Row, Col: coord.Col + 1}),
+		s: checkConnection(grid, S, day3.Coordinate{Row: coord.Row + 1, Col: coord.Col}),
+		w: checkConnection(grid, W, day3.Coordinate{Row: coord.Row, Col: coord.Col - 1}),
 	}
 
 	conns = simplifyConns(conns)
@@ -470,91 +470,91 @@ func getNext(tp tracePointer) []nextTrace {
 		switch currElem {
 		case '|':
 			switch tp.from {
-			case n:
+			case N:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  n,
+					from:  N,
 					toAdd: day3.Coordinate{Row: 1, Col: 0},
 				})
-			case s:
+			case S:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  s,
+					from:  S,
 					toAdd: day3.Coordinate{Row: -1, Col: 0},
 				})
 			}
 		case '-':
 			switch tp.from {
-			case e:
+			case E:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  e,
+					from:  E,
 					toAdd: day3.Coordinate{Row: 0, Col: -1},
 				})
-			case w:
+			case W:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  w,
+					from:  W,
 					toAdd: day3.Coordinate{Row: 0, Col: 1},
 				})
 			}
 		case 'L':
 			switch tp.from {
-			case n:
+			case N:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  w,
+					from:  W,
 					toAdd: day3.Coordinate{Row: 0, Col: 1},
 				})
-			case e:
+			case E:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  s,
+					from:  S,
 					toAdd: day3.Coordinate{Row: -1, Col: 0},
 				})
 			}
 		case 'J':
 			switch tp.from {
-			case n:
+			case N:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  e,
+					from:  E,
 					toAdd: day3.Coordinate{Row: 0, Col: -1},
 				})
-			case w:
+			case W:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  s,
+					from:  S,
 					toAdd: day3.Coordinate{Row: -1, Col: 0},
 				})
 			}
 		case 'F':
 			switch tp.from {
-			case s:
+			case S:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  w,
+					from:  W,
 					toAdd: day3.Coordinate{Row: 0, Col: 1},
 				})
-			case e:
+			case E:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  n,
+					from:  N,
 					toAdd: day3.Coordinate{Row: 1, Col: 0},
 				})
 			}
 		case '7':
 			switch tp.from {
-			case s:
+			case S:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  e,
+					from:  E,
 					toAdd: day3.Coordinate{Row: 0, Col: -1},
 				})
-			case w:
+			case W:
 				res = append(res, nextTrace{
 					trace: currElem,
-					from:  n,
+					from:  N,
 					toAdd: day3.Coordinate{Row: 1, Col: 0},
 				})
 			}
@@ -563,39 +563,39 @@ func getNext(tp tracePointer) []nextTrace {
 	}
 	conns := getConnections(tp.grid, tp.coord)
 
-	if (conns.n == free || conns.n == connection) && tp.from != n {
+	if (conns.n == free || conns.n == connection) && tp.from != N {
 		res = append(res, nextTrace{
-			trace: getDirectionRune(n, tp.from),
+			trace: getDirectionRune(N, tp.from),
 			toAdd: day3.Coordinate{Row: -1, Col: 0},
-			from:  s,
+			from:  S,
 		})
 	}
-	if (conns.e == free || conns.e == connection) && tp.from != e {
+	if (conns.e == free || conns.e == connection) && tp.from != E {
 		res = append(res, nextTrace{
-			trace: getDirectionRune(e, tp.from),
+			trace: getDirectionRune(E, tp.from),
 			toAdd: day3.Coordinate{Row: 0, Col: 1},
-			from:  w,
+			from:  W,
 		})
 	}
-	if (conns.w == free || conns.w == connection) && tp.from != w {
+	if (conns.w == free || conns.w == connection) && tp.from != W {
 		res = append(res, nextTrace{
-			trace: getDirectionRune(w, tp.from),
+			trace: getDirectionRune(W, tp.from),
 			toAdd: day3.Coordinate{Row: 0, Col: -1},
-			from:  e,
+			from:  E,
 		})
 	}
-	if (conns.s == free || conns.s == connection) && tp.from != s {
+	if (conns.s == free || conns.s == connection) && tp.from != S {
 		res = append(res, nextTrace{
-			trace: getDirectionRune(s, tp.from),
+			trace: getDirectionRune(S, tp.from),
 			toAdd: day3.Coordinate{Row: 1, Col: 0},
-			from:  n,
+			from:  N,
 		})
 	}
 
 	return res
 }
 
-func getDirectionRune(from, to direction) rune {
+func getDirectionRune(from, to Direction) rune {
 	conns := connections{
 		n: blocked,
 		e: blocked,
@@ -603,16 +603,16 @@ func getDirectionRune(from, to direction) rune {
 		w: blocked,
 	}
 
-	if from == n || to == n {
+	if from == N || to == N {
 		conns.n = connection
 	}
-	if from == s || to == s {
+	if from == S || to == S {
 		conns.s = connection
 	}
-	if from == e || to == e {
+	if from == E || to == E {
 		conns.e = connection
 	}
-	if from == w || to == w {
+	if from == W || to == W {
 		conns.w = connection
 	}
 

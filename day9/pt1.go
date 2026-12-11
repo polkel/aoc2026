@@ -139,10 +139,10 @@ func simplifyGrid(grid [][]rune) (res [][]rune, changed bool) {
 				continue
 			}
 			conns := connections{
-				n: checkConnection(grid, n, day3.Coordinate{Row: row - 1, Col: col}),
-				e: checkConnection(grid, e, day3.Coordinate{Row: row, Col: col + 1}),
-				s: checkConnection(grid, s, day3.Coordinate{Row: row + 1, Col: col}),
-				w: checkConnection(grid, w, day3.Coordinate{Row: row, Col: col - 1}),
+				n: checkConnection(grid, N, day3.Coordinate{Row: row - 1, Col: col}),
+				e: checkConnection(grid, E, day3.Coordinate{Row: row, Col: col + 1}),
+				s: checkConnection(grid, S, day3.Coordinate{Row: row + 1, Col: col}),
+				w: checkConnection(grid, W, day3.Coordinate{Row: row, Col: col - 1}),
 			}
 
 			conns = simplifyConns(conns)
@@ -157,18 +157,18 @@ func simplifyGrid(grid [][]rune) (res [][]rune, changed bool) {
 	return grid, changed
 }
 
-type direction int
+type Direction int
 
 const (
-	n direction = iota
-	e
-	s
-	w
+	N Direction = iota
+	E
+	S
+	W
 )
 
 // Pass in whole grid, the direction from where we are checking, and the coordinate of what we are checking to
 // find if it's a connection or blocked or free
-func checkConnection(grid [][]rune, d direction, coord day3.Coordinate) indicator {
+func checkConnection(grid [][]rune, d Direction, coord day3.Coordinate) indicator {
 	maxRow := len(grid)
 	maxCol := len(grid[0])
 
@@ -183,19 +183,19 @@ func checkConnection(grid [][]rune, d direction, coord day3.Coordinate) indicato
 		return free
 	}
 	switch d {
-	case n:
+	case N:
 		if elem == '|' || elem == 'F' || elem == '7' {
 			return connection
 		}
-	case e:
+	case E:
 		if elem == '-' || elem == 'J' || elem == '7' {
 			return connection
 		}
-	case s:
+	case S:
 		if elem == '|' || elem == 'J' || elem == 'L' {
 			return connection
 		}
-	case w:
+	case W:
 		if elem == '-' || elem == 'F' || elem == 'L' {
 			return connection
 		}

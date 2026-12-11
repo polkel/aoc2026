@@ -81,7 +81,7 @@ func printPercent(originalMissing int, grid [][]rune) {
 }
 
 func deduceGrid3(grid [][]rune) (grid3 [][]rune, possible bool) {
-	gridCopy := copyGrid(grid)
+	gridCopy := CopyGrid(grid)
 	possible = true
 
 	gridCopy, _ = deduceGrid2(gridCopy)
@@ -125,7 +125,7 @@ Outer:
 				okTraces := []rune{}
 
 				for _, currTrace := range traces {
-					copyGridCopy := copyGrid(gridCopy)
+					copyGridCopy := CopyGrid(gridCopy)
 					copyGridCopy[row][col] = currTrace
 
 					copyGridCopy, possible = deduceGrid2(copyGridCopy)
@@ -280,7 +280,7 @@ func findLoop(grid [][]rune) (complete, loop bool) {
 
 // Returns only definitive traces or returns nothing
 // Definitive meaning it's not a '.' or a '#'
-func findPossibleTraces(conns map[direction]indicator) []rune {
+func findPossibleTraces(conns map[Direction]indicator) []rune {
 	res := []rune{}
 	b := 0
 	c := 0
@@ -304,27 +304,27 @@ func findPossibleTraces(conns map[direction]indicator) []rune {
 	if b == 2 {
 		// Just do every case manually...
 		// |
-		if conns[e] == blocked && conns[w] == blocked {
+		if conns[E] == blocked && conns[W] == blocked {
 			res = append(res, '|')
 		}
 		// -
-		if conns[n] == blocked && conns[s] == blocked {
+		if conns[N] == blocked && conns[S] == blocked {
 			res = append(res, '-')
 		}
 		// J
-		if conns[e] == blocked && conns[s] == blocked {
+		if conns[E] == blocked && conns[S] == blocked {
 			res = append(res, 'J')
 		}
 		// L
-		if conns[w] == blocked && conns[s] == blocked {
+		if conns[W] == blocked && conns[S] == blocked {
 			res = append(res, 'L')
 		}
 		// F
-		if conns[n] == blocked && conns[w] == blocked {
+		if conns[N] == blocked && conns[W] == blocked {
 			res = append(res, 'F')
 		}
 		// 7
-		if conns[n] == blocked && conns[e] == blocked {
+		if conns[N] == blocked && conns[E] == blocked {
 			res = append(res, '7')
 		}
 		return res
@@ -334,74 +334,74 @@ func findPossibleTraces(conns map[direction]indicator) []rune {
 	if c == 2 {
 		// Just do every case manually...
 		// |
-		if conns[n] == connection && conns[s] == connection {
+		if conns[N] == connection && conns[S] == connection {
 			res = append(res, '|')
 		}
 		// -
-		if conns[e] == connection && conns[w] == connection {
+		if conns[E] == connection && conns[W] == connection {
 			res = append(res, '-')
 		}
 		// J
-		if conns[n] == connection && conns[w] == connection {
+		if conns[N] == connection && conns[W] == connection {
 			res = append(res, 'J')
 		}
 		// L
-		if conns[n] == connection && conns[e] == connection {
+		if conns[N] == connection && conns[E] == connection {
 			res = append(res, 'L')
 		}
 		// F
-		if conns[e] == connection && conns[s] == connection {
+		if conns[E] == connection && conns[S] == connection {
 			res = append(res, 'F')
 		}
 		// 7
-		if conns[w] == connection && conns[s] == connection {
+		if conns[W] == connection && conns[S] == connection {
 			res = append(res, '7')
 		}
 		return res
 	}
 
 	if c == 1 {
-		if conns[n] == connection {
-			if conns[e] != blocked {
+		if conns[N] == connection {
+			if conns[E] != blocked {
 				res = append(res, 'L')
 			}
-			if conns[w] != blocked {
+			if conns[W] != blocked {
 				res = append(res, 'J')
 			}
-			if conns[s] != blocked {
+			if conns[S] != blocked {
 				res = append(res, '|')
 			}
 		}
-		if conns[e] == connection {
-			if conns[n] != blocked {
+		if conns[E] == connection {
+			if conns[N] != blocked {
 				res = append(res, 'L')
 			}
-			if conns[w] != blocked {
+			if conns[W] != blocked {
 				res = append(res, '-')
 			}
-			if conns[s] != blocked {
+			if conns[S] != blocked {
 				res = append(res, 'F')
 			}
 		}
-		if conns[w] == connection {
-			if conns[n] != blocked {
+		if conns[W] == connection {
+			if conns[N] != blocked {
 				res = append(res, 'J')
 			}
-			if conns[e] != blocked {
+			if conns[E] != blocked {
 				res = append(res, '-')
 			}
-			if conns[s] != blocked {
+			if conns[S] != blocked {
 				res = append(res, '7')
 			}
 		}
-		if conns[s] == connection {
-			if conns[n] != blocked {
+		if conns[S] == connection {
+			if conns[N] != blocked {
 				res = append(res, '|')
 			}
-			if conns[e] != blocked {
+			if conns[E] != blocked {
 				res = append(res, 'F')
 			}
-			if conns[w] != blocked {
+			if conns[W] != blocked {
 				res = append(res, '7')
 			}
 		}
@@ -411,27 +411,27 @@ func findPossibleTraces(conns map[direction]indicator) []rune {
 	// Need to complete this!
 	// For the other possibilities!
 	// |
-	if conns[n] != blocked && conns[s] != blocked {
+	if conns[N] != blocked && conns[S] != blocked {
 		res = append(res, '|')
 	}
 	// -
-	if conns[e] != blocked && conns[w] != blocked {
+	if conns[E] != blocked && conns[W] != blocked {
 		res = append(res, '-')
 	}
 	// J
-	if conns[n] != blocked && conns[w] != blocked {
+	if conns[N] != blocked && conns[W] != blocked {
 		res = append(res, 'J')
 	}
 	// L
-	if conns[n] != blocked && conns[e] != blocked {
+	if conns[N] != blocked && conns[E] != blocked {
 		res = append(res, 'L')
 	}
 	// F
-	if conns[e] != blocked && conns[s] != blocked {
+	if conns[E] != blocked && conns[S] != blocked {
 		res = append(res, 'F')
 	}
 	// 7
-	if conns[w] != blocked && conns[s] != blocked {
+	if conns[W] != blocked && conns[S] != blocked {
 		res = append(res, '7')
 	}
 
@@ -442,7 +442,7 @@ func findPossibleTraces(conns map[direction]indicator) []rune {
 // possible would be false if we end up trying to deduce something that can't exist
 // due to wrong orientation!
 func deduceGrid2(grid [][]rune) (grid2 [][]rune, possible bool) {
-	gridCopy := copyGrid(grid)
+	gridCopy := CopyGrid(grid)
 	changed := true
 
 	// defer func() {
@@ -504,15 +504,15 @@ func printSleep(input string) {
 // Without assuming from the current rune!
 // So you can run this on a rune that is '7' that has incorrect connections
 // This is neighbor based.
-func checkConnection2(grid [][]rune, t node) map[direction]indicator {
-	allDirs := []direction{n, e, s, w}
-	res := map[direction]indicator{}
+func checkConnection2(grid [][]rune, t node) map[Direction]indicator {
+	allDirs := []Direction{N, E, S, W}
+	res := map[Direction]indicator{}
 
 	maxRow := len(grid)
 	maxCol := len(grid[0])
 
 	for _, dir := range allDirs {
-		newLoc := addCoordinates(t.location, movement[dir])
+		newLoc := AddCoordinates(t.location, Movement[dir])
 		// Check if newLoc is out of bounds
 		// if it is, then this direction is BLOCKED
 		if newLoc.Row < 0 || newLoc.Col < 0 || newLoc.Row >= maxRow || newLoc.Col >= maxCol {
@@ -542,26 +542,26 @@ type node struct {
 	location day3.Coordinate
 }
 
-func addCoordinates(a, b day3.Coordinate) day3.Coordinate {
+func AddCoordinates(a, b day3.Coordinate) day3.Coordinate {
 	return day3.Coordinate{
 		Row: a.Row + b.Row, Col: a.Col + b.Col,
 	}
 }
 
-var movement = map[direction]day3.Coordinate{
-	n: {
+var Movement = map[Direction]day3.Coordinate{
+	N: {
 		Row: -1,
 		Col: 0,
 	},
-	e: {
+	E: {
 		Row: 0,
 		Col: 1,
 	},
-	s: {
+	S: {
 		Row: 1,
 		Col: 0,
 	},
-	w: {
+	W: {
 		Row: 0,
 		Col: -1,
 	},
@@ -579,28 +579,28 @@ func (t node) nextLocations() []day3.Coordinate {
 	res := []day3.Coordinate{}
 	switch t.trace {
 	case '|':
-		res = append(res, addCoordinates(t.location, movement[n]))
-		res = append(res, addCoordinates(t.location, movement[s]))
+		res = append(res, AddCoordinates(t.location, Movement[N]))
+		res = append(res, AddCoordinates(t.location, Movement[S]))
 	case '-':
-		res = append(res, addCoordinates(t.location, movement[e]))
-		res = append(res, addCoordinates(t.location, movement[w]))
+		res = append(res, AddCoordinates(t.location, Movement[E]))
+		res = append(res, AddCoordinates(t.location, Movement[W]))
 	case '7':
-		res = append(res, addCoordinates(t.location, movement[s]))
-		res = append(res, addCoordinates(t.location, movement[w]))
+		res = append(res, AddCoordinates(t.location, Movement[S]))
+		res = append(res, AddCoordinates(t.location, Movement[W]))
 	case 'F':
-		res = append(res, addCoordinates(t.location, movement[s]))
-		res = append(res, addCoordinates(t.location, movement[e]))
+		res = append(res, AddCoordinates(t.location, Movement[S]))
+		res = append(res, AddCoordinates(t.location, Movement[E]))
 	case 'L':
-		res = append(res, addCoordinates(t.location, movement[n]))
-		res = append(res, addCoordinates(t.location, movement[e]))
+		res = append(res, AddCoordinates(t.location, Movement[N]))
+		res = append(res, AddCoordinates(t.location, Movement[E]))
 	case 'J':
-		res = append(res, addCoordinates(t.location, movement[n]))
-		res = append(res, addCoordinates(t.location, movement[w]))
+		res = append(res, AddCoordinates(t.location, Movement[N]))
+		res = append(res, AddCoordinates(t.location, Movement[W]))
 	case '.':
-		res = append(res, addCoordinates(t.location, movement[n]))
-		res = append(res, addCoordinates(t.location, movement[w]))
-		res = append(res, addCoordinates(t.location, movement[s]))
-		res = append(res, addCoordinates(t.location, movement[e]))
+		res = append(res, AddCoordinates(t.location, Movement[N]))
+		res = append(res, AddCoordinates(t.location, Movement[W]))
+		res = append(res, AddCoordinates(t.location, Movement[S]))
+		res = append(res, AddCoordinates(t.location, Movement[E]))
 	}
 	return res
 }
