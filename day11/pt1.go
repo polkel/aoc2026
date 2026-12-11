@@ -46,7 +46,7 @@ func solvePart1(input string) string {
 	commands := getCommands(input)
 
 	for _, comm := range commands {
-		acc = comm.operation(acc)
+		acc = comm.operation(acc, false)
 	}
 
 	return fmt.Sprintf("The location ID of item %d is %d.\n", startVal, acc)
@@ -54,7 +54,7 @@ func solvePart1(input string) string {
 
 type command struct {
 	line      string
-	operation func(int) int
+	operation func(int, bool) int
 }
 
 func getCommands(input string) []command {
@@ -83,7 +83,7 @@ func getCommand(line string) command {
 	arg2 := args[4]
 	op := args[3]
 
-	funcToReturn := func(i int) int {
+	funcToReturn := func(i int, b bool) int {
 		sum := 0
 		if arg1 != "acc" {
 			num, err := strconv.Atoi(arg1)
@@ -117,7 +117,7 @@ func getCommand(line string) command {
 			}
 		}
 
-		fmt.Printf("Ran %s. acc was %d.\n", line, i)
+		// fmt.Printf("Ran %s. acc was %d.\n", line, i)
 
 		return sum
 	}
@@ -142,7 +142,11 @@ func getCommand(line string) command {
 	cond := args[7]
 
 	// Make a wrapper to the earlier funcToReturn
-	newFuncToReturn := func(i int) int {
+	newFuncToReturn := func(i int, override bool) int {
+		if override {
+			return funcToReturn(i, true)
+		}
+
 		first := 0
 		second := 0
 		if arg3 == "acc" {
@@ -167,9 +171,9 @@ func getCommand(line string) command {
 		}
 
 		if cond == "<" && first < second {
-			return funcToReturn(i)
+			return funcToReturn(i, true)
 		} else if cond == ">" && first > second {
-			return funcToReturn(i)
+			return funcToReturn(i, true)
 		} else {
 			return i
 		}
