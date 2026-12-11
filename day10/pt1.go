@@ -56,14 +56,15 @@ func solvePart1(input string) string {
 }
 
 func (m maze) showMaze() {
+	toPrint := ""
 	gridCopy := day9.CopyGrid(m.grid)
 	gridCopy[m.end.Row][m.end.Col] = 'S'
 	gridCopy[m.position.Row][m.position.Col] = '@'
-	fmt.Println("\nCurrent Maze\n")
+	toPrint += "\nCurrent Maze\n"
 	for _, line := range gridCopy {
-		fmt.Println(string(line))
+		toPrint += string(line) + "\n"
 	}
-	fmt.Println("")
+	fmt.Println(toPrint)
 }
 
 func solveMaze(input maze) (solved bool, moves int) {
@@ -74,7 +75,7 @@ func solveMaze(input maze) (solved bool, moves int) {
 	for len(mazes) != 0 {
 		next := []maze{}
 		for _, current := range mazes {
-			current.showMaze()
+			// current.showMaze()
 			if current.position == current.end {
 				return true, moves
 			}
